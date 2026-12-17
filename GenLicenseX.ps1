@@ -1,19 +1,19 @@
 ﻿#requires -Version 5.1
 <#
-    GenLicenseX v1.0.0 - License Manager
-    Autor: GeniousMods / GnDev
+    GenLicenseX - Administrador de licencias de Windows
+    Autor: GeniousMods | GnDev
+    https://github.com/GensOsOfc/GenLicenseX
 
-    Objetivo:
-    - Consultar estado de licencia de Windows
-    - Instalar una clave de producto valida
-    - Reintentar activacion mediante mecanismos oficiales de Windows
-    - Configurar/limpiar KMS de una organizacion
-    - Diagnosticar servicios y configuracion de licenciamiento
-    - Exportar un reporte sin exponer la clave completa
+    Que hace:
+    - Consulta el estado de la licencia de Windows
+    - Instala una clave de producto (generica de instalacion o propia)
+    - Reintenta la activacion con los mecanismos oficiales de Windows
+    - Configura o limpia el KMS de una organizacion
+    - Diagnostica los servicios y la configuracion de licenciamiento
+    - Exporta un reporte sin mostrar la clave completa
 
-    Esta herramienta NO implementa HWID bypass, Ohook, TSforge ni servidores KMS publicos.
-
-    v1.0.0: Diseno limpio - boton principal azul solido + icono de llave, sin glow
+    Solo usa las herramientas que trae Windows (slmgr, servicios y registro).
+    No incluye metodos de activacion no oficiales ni servidores KMS publicos.
 #>
 
 param(
@@ -96,7 +96,7 @@ trap {
 # Configuracion / Branding
 # -----------------------------
 $script:AppName    = 'GenLicenseX'
-$script:AppVersion = '1.0.0'
+$script:AppVersion = '1.0.1'
 $script:Author     = 'GeniousMods | GnDev'
 $script:YouTube    = 'https://www.youtube.com/@GeniousMods'
 $script:GitHub     = 'https://github.com/GensOsOfc'
@@ -105,8 +105,7 @@ $script:LastResult = $null
 $script:CurrentTheme = 'Dark'  # Dark, Light, Blue, Green
 
 $C = @{
-    # Paleta v1.0.0 Precision UI - basada en el mockup aprobado.
-    # Negro/azul muy oscuro, tarjetas discretas y un unico azul de identidad.
+    # Paleta oscura: fondo casi negro, tarjetas discretas y un solo azul de acento.
     Bg         = [System.Drawing.Color]::FromArgb(13, 16, 22)      # #0D1016
     Sidebar    = [System.Drawing.Color]::FromArgb(17, 21, 29)      # #11151D
     Header     = [System.Drawing.Color]::FromArgb(12, 15, 21)      # #0C0F15
@@ -119,7 +118,6 @@ $C = @{
     Muted      = [System.Drawing.Color]::FromArgb(184, 193, 205)
     Muted2     = [System.Drawing.Color]::FromArgb(145, 157, 173)
 
-    # Azul tomado del boton de referencia "New entry" y ajustado a la UI.
     Accent     = [System.Drawing.Color]::FromArgb(0, 120, 212)     # azul Fluent / Windows
     Accent2    = [System.Drawing.Color]::FromArgb(17, 130, 230)    # hover
     AccentDown = [System.Drawing.Color]::FromArgb(0, 90, 158)      # pressed
@@ -176,8 +174,7 @@ $script:Themes = @{
     }
 }
 
-# Logo autocontenido. Se usa una version optimizada del arte "exact" para que
-# el script no dependa de PNG, SVG ni ICO externos al ejecutarse.
+# Logo incrustado en base64 para que el script no dependa de archivos externos.
 $script:EmbeddedLogoBase64 = @'
 /9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAICAgICAQICAgIDAgIDAwYEAwMDAwcFBQQGCAcJCAgHCAgJCg0LCQoMCggICw8LDA0ODg8OCQsQERAOEQ0ODg7/
 2wBDAQIDAwMDAwcEBAcOCQgJDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg7/wAARCAEAAQADASIAAhEBAxEB/8QA
@@ -555,9 +552,13 @@ function Get-ServiceState {
 }
 
 function Test-InternetBasic {
+    # TcpClient en lugar de Test-NetConnection: ese cmdlet no existe en Windows 7.
+    $client = New-Object System.Net.Sockets.TcpClient
     try {
-        return [bool](Test-NetConnection -ComputerName 'www.microsoft.com' -Port 443 -InformationLevel Quiet -WarningAction SilentlyContinue)
+        $wait = $client.BeginConnect('www.microsoft.com', 443, $null, $null).AsyncWaitHandle.WaitOne(4000)
+        return [bool]($wait -and $client.Connected)
     } catch { return $false }
+    finally { $client.Close() }
 }
 
 function Get-ActivationSnapshot {
@@ -1710,7 +1711,7 @@ function Invoke-BasicRepair {
 
 
 # -----------------------------
-# UI moderna v2.2
+# Controles de la interfaz
 # -----------------------------
 try {
     Add-Type -TypeDefinition @"
@@ -2002,7 +2003,7 @@ function New-AppIconBitmap {
                 $graphics.DrawLines($pen, $pulse)
             }
             'Tools' {
-                # Maletín de herramientas inspirado en el SVG de referencia.
+                # Maletín de herramientas.
                 $graphics.DrawRectangle($pen,(8*$s),(3*$s),(8*$s),(4*$s))
                 $graphics.DrawRectangle($pen,(2.5*$s),(7*$s),(19*$s),(14*$s))
                 $graphics.DrawLine($pen,(P 2.5 13),(P 21.5 13))
@@ -2025,8 +2026,7 @@ function New-AppIconBitmap {
                 $graphics.DrawLine($pen,(P 21 11),(P 21 14))
             }
             'ManualKey' {
-                # Documento de licencia con llave superpuesta. Conserva la
-                # idea de la referencia 3D, simplificada para 22-24 px.
+                # Documento de licencia con una llave encima, pensado para 22-24 px.
                 $document=@((P 5 2.5),(P 15 2.5),(P 20 7.5),(P 20 16.5),(P 5 16.5),(P 5 2.5))
                 $graphics.DrawLines($pen,$document)
                 $graphics.DrawLine($pen,(P 15 2.5),(P 15 7.5))
@@ -2041,8 +2041,7 @@ function New-AppIconBitmap {
                 $graphics.DrawLine($pen,(P 20 18.5),(P 20 20.8))
             }
             'Refresh' {
-                # Dos flechas de sincronización: reproduce la lectura visual
-                # del icono de referencia sin depender de un SVG externo.
+                # Dos flechas de sincronización.
                 $pen.Width=[Math]::Max(2.0,($Size/10.0))
                 $graphics.DrawArc($pen,(4.5*$s),(4.5*$s),(15*$s),(15*$s),270,120)
                 $graphics.DrawArc($pen,(4.5*$s),(4.5*$s),(15*$s),(15*$s),210,-120)
@@ -2727,9 +2726,7 @@ function Invoke-ClearKmsConfiguration {
 }
 
 # -----------------------------
-# Ventana principal - v1.0.0 Precision UI
-# Objetivo visual: reproducir el mockup aprobado con proporciones humanas,
-# densidad de utilidad de escritorio y sin apariencia de dashboard generico.
+# Ventana principal
 # -----------------------------
 $script:MainForm = New-Object System.Windows.Forms.Form
 $script:MainForm.Text = "$($script:AppName) v$($script:AppVersion)"
