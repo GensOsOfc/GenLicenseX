@@ -1,212 +1,96 @@
-# GenLicenseX
-
 <p align="center">
-  <b>Gestor de licencias de Windows desarrollado en PowerShell.</b>
+  <img src="docs/banner.png" alt="GenLicenseX, administrador de licencias de Windows" width="100%">
 </p>
 
 <p align="center">
-  Consulta, administra y diagnostica el estado de activación de Windows desde una interfaz sencilla.
+  <a href="https://github.com/GensOsOfc/GenLicenseX/releases/latest"><img src="https://img.shields.io/github/v/release/GensOsOfc/GenLicenseX?label=versi%C3%B3n&color=0078D4" alt="Versión"></a>
+  <img src="https://img.shields.io/badge/PowerShell-5.1-0078D4?logo=powershell&logoColor=white" alt="PowerShell 5.1">
+  <img src="https://img.shields.io/badge/Windows-7%20a%2011-0078D4?logo=windows&logoColor=white" alt="Windows 7 a 11">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-0078D4" alt="Licencia MIT"></a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/PowerShell-5.1-blue?logo=powershell" alt="PowerShell">
-  <img src="https://img.shields.io/badge/Windows-7%2B-blue?logo=windows" alt="Windows">
-  <img src="https://img.shields.io/github/v/release/GensOsOfc/GenLicenseX?label=versi%C3%B3n" alt="Release">
-  <img src="https://img.shields.io/github/stars/GensOsOfc/GenLicenseX?style=flat" alt="Stars">
+  <b>Consulta, instala y diagnostica la licencia de Windows desde una sola ventana, sin escribir comandos.</b><br>
+  <a href="https://github.com/GensOsOfc/GenLicenseX/releases/latest">Descargar</a> ·
+  <a href="https://www.youtube.com/@GeniousMods">Ver el video</a> ·
+  <a href="https://ceneka.net/Genosdev">Apoyar el proyecto</a>
 </p>
 
----
+## Por qué lo hice
 
-## Sobre GenLicenseX
+Hace un tiempo tenía esto como un script sencillo para trabajar con licencias de Windows: `slmgr /dli`, `slmgr /xpr`, revisar servicios, buscar la clave genérica de cada edición… Quise llevarlo un poco más allá y terminé rehaciéndolo con una interfaz, para tener todo junto y no depender de memorizar comandos.
 
-**GenLicenseX** es una herramienta que he estado desarrollando para facilitar la gestión y el diagnóstico de licencias de Windows.
+GenLicenseX usa solo lo que ya trae Windows (`slmgr`, los servicios de licencias y el registro). No descarga nada; lo único que hace en red es comprobar si hay conexión con microsoft.com.
 
-La idea es tener varias funciones relacionadas con la activación de Windows reunidas en una sola interfaz, sin tener que estar ejecutando comandos manualmente cada vez.
-
-Está desarrollada principalmente en **PowerShell**, junto con un archivo `.cmd` para iniciar la herramienta de una forma más sencilla.
-
----
-
-## Funciones
-
-- Consultar el estado actual de activación de Windows.
-- Ver información de la edición y arquitectura del sistema.
-- Instalar claves genéricas de Windows.
-- Instalar manualmente una clave de producto.
-- Reintentar la activación.
-- Herramientas de diagnóstico.
-- Reparación automática de algunos problemas relacionados con la activación.
-- Gestión de configuraciones KMS.
-- Exportación de reportes de diagnóstico.
-- Protección de información sensible en los reportes.
-- Interfaz gráfica sencilla para utilizar todas las funciones.
-
----
-
-## Interfaz
-
-GenLicenseX cuenta con diferentes apartados para organizar las funciones principales.
-
-### Inicio
-
-Permite consultar rápidamente el estado del sistema y realizar las acciones principales relacionadas con la licencia.
-
-### Herramientas
-
-Incluye opciones adicionales de reparación, diagnóstico y administración.
-
-### Acerca de
-
-Información del proyecto, desarrollador y enlaces oficiales.
-
----
-
-## Captura
+## Capturas
 
 <p align="center">
-  <img src="assets/GenLicenseX.png" width="900" alt="Interfaz de GenLicenseX">
+  <img src="docs/screenshots/01-inicio.png" width="49%" alt="Inicio: estado de Windows y acciones">
+  <img src="docs/screenshots/03-diagnostico.png" width="49%" alt="Diagnóstico de licenciamiento">
+  <img src="docs/screenshots/02-instalar-clave.png" width="49%" alt="Instalar clave de producto">
+  <img src="docs/screenshots/04-herramientas.png" width="49%" alt="Herramientas de mantenimiento">
 </p>
 
----
+## Qué puedes hacer
 
-## Instalación
+| | |
+| --- | --- |
+| **Ver el estado** | Edición, versión y compilación, canal de la licencia (Retail, OEM, Volume), tipo de activación, últimos 5 caracteres de la clave y servidor KMS configurado. |
+| **Comprobar el sistema** | Revisa que estén bien Software Protection, License Manager y la conexión con los servidores de activación de Microsoft. |
+| **Instalar una clave** | La clave genérica de instalación que corresponde a tu edición, o una clave propia. La clave completa no se guarda ni sale en los reportes. |
+| **Reintentar la activación** | Vuelve a intentarlo con el mecanismo oficial de Windows. |
+| **Diagnóstico** | Un resumen de la licencia y de los servicios que la manejan, con el problema explicado si encuentra uno. |
+| **Reparación automática** | Limpia restos de configuración KMS, arranca los servicios de licencias si están detenidos y restaura la marca de agua del escritorio. No intenta activar Windows. |
+| **Limpiar KMS** | Quita un servidor KMS que haya quedado configurado a mano. |
+| **Exportar reporte** | Guarda un `.txt` con todo el diagnóstico para pedir ayuda, con la clave oculta. |
 
-### Opción 1 — Descargar la última versión
+## Cómo se usa
 
-Puedes descargar la versión más reciente desde:
+1. Descarga el `.zip` de la [última versión](https://github.com/GensOsOfc/GenLicenseX/releases/latest) y extráelo.
+2. Abre **`GenLicenseX.cmd`**.
+3. Acepta el permiso de administrador. Lo necesita para leer y cambiar la licencia.
+4. Espera unos segundos mientras consulta el equipo. En **Inicio** verás el estado; en **Más** están Diagnóstico, Herramientas y Reportes.
 
-[Descargar GenLicenseX](https://github.com/GensOsOfc/GenLicenseX/releases)
+El video con todo el recorrido está en mi canal: [@GeniousMods](https://www.youtube.com/@GeniousMods).
 
-### Opción 2 — Clonar el repositorio
+> [!NOTE]
+> Si aparece "Windows protegió tu PC", toca **Más información › Ejecutar de todas formas**. Pasa con cualquier script descargado de internet que no esté firmado.
 
-```bash
-git clone https://github.com/GensOsOfc/GenLicenseX.git
-```
+## Antes de usarlo
 
-Después entra en la carpeta del proyecto y ejecuta el archivo `.cmd`.
+> [!IMPORTANT]
+> GenLicenseX **no activa Windows sin licencia**. No incluye métodos de activación no oficiales ni servidores KMS públicos.
 
----
-
-## Cómo usarlo
-
-1. Descarga o clona el repositorio.
-2. Extrae los archivos si descargaste un `.zip`.
-3. Ejecuta el archivo `.cmd`.
-4. Acepta los permisos de administrador cuando Windows los solicite.
-5. GenLicenseX abrirá automáticamente su interfaz.
-6. Selecciona la opción que necesites.
-
-> Algunas funciones necesitan permisos de administrador para trabajar correctamente con el sistema de licencias de Windows.
-
----
-
-## Importante
-
-GenLicenseX **no está diseñado para realizar bypass de HWID ni utilizar servidores KMS públicos o no autorizados**.
-
-Las funciones de la herramienta están enfocadas en administrar, consultar y diagnosticar los mecanismos de licenciamiento disponibles en Windows.
-
-Para activar Windows de manera permanente debes contar con una licencia válida cuando esta sea requerida.
-
-Las claves genéricas incluidas por Microsoft permiten instalar o cambiar determinadas ediciones de Windows, pero **no representan por sí solas una licencia digital válida**.
-
----
-
-## Compatibilidad
-
-GenLicenseX está pensado para funcionar en sistemas Windows, incluyendo:
-
-- Windows 7
-- Windows 8 / 8.1
-- Windows 10
-- Windows 11
-
-Algunas funciones pueden variar dependiendo de la versión y edición de Windows utilizada.
-
----
+Las claves genéricas de instalación son las que publica Microsoft para instalar o cambiar de edición. Sirven para eso, pero **no son una licencia**: para activar necesitas una licencia digital, una clave válida o el KMS de tu organización.
 
 ## Requisitos
 
-- Windows
-- PowerShell
-- Permisos de administrador
-- Arquitectura x64 o x86 compatible
+- Windows 7, 8.1, 10 u 11, de 32 o 64 bits.
+- Windows PowerShell 5.1. Ya viene en Windows 10 y 11; en Windows 7 y 8.1 se instala con [Windows Management Framework 5.1](https://www.microsoft.com/download/details.aspx?id=54616).
+- Permisos de administrador.
 
----
+## Archivos
 
-## Video
+| Archivo | Para qué es |
+| --- | --- |
+| `GenLicenseX.cmd` | El que abres. Inicia el script con los parámetros correctos. |
+| `GenLicenseX.ps1` | La aplicación completa (interfaz y lógica) en un solo archivo. |
+| `docs/` | Banner y capturas de este README. |
 
-Puedes ver la presentación y funcionamiento de GenLicenseX en mi canal:
+## Si algo falla
 
-[GeniousMods en YouTube](https://www.youtube.com/@GeniousMods)
-
----
-
-## Proyecto
-
-Repositorio oficial:
-
-[github.com/GensOsOfc/GenLicenseX](https://github.com/GensOsOfc/GenLicenseX)
-
-Perfil / organización:
-
-[github.com/GensOsOfc](https://github.com/GensOsOfc)
-
----
-
-## Reportar errores
-
-Si encuentras algún problema utilizando GenLicenseX, puedes reportarlo desde:
-
-[Issues de GenLicenseX](https://github.com/GensOsOfc/GenLicenseX/issues)
-
-Cuando reportes un error, intenta incluir:
-
-- Versión de Windows.
-- Edición de Windows.
-- Versión de GenLicenseX.
-- Descripción del problema.
-- Captura o reporte de diagnóstico si es necesario.
-
-Evita publicar claves de producto completas u otra información sensible.
-
----
-
-## Próximas mejoras
-
-GenLicenseX todavía está en desarrollo.
-
-Tengo pensado seguir mejorando la interfaz, agregar nuevas herramientas de diagnóstico y corregir cualquier problema que vaya apareciendo.
-
-Si tienes alguna idea que pueda mejorar el proyecto, puedes dejarla en los Issues del repositorio.
-
----
-
-## Autor
-
-Desarrollado por **GeniousMods | GnDev**
-
-GitHub: [GensOsOfc](https://github.com/GensOsOfc)
-
-YouTube: [GeniousMods](https://www.youtube.com/@GeniousMods)
-
-
----
+Abre un [issue](https://github.com/GensOsOfc/GenLicenseX/issues) con tu versión y edición de Windows, qué estabas haciendo y, si puedes, el reporte que exporta la app (**Herramientas › Exportar reporte**). No pegues claves completas.
 
 ## Apoya el proyecto
 
-Si GenLicenseX te sirve:
+GenLicenseX es gratis. Si te sirvió y quieres que siga sacando versiones, puedes apoyarme en **[ceneka.net/Genosdev](https://ceneka.net/Genosdev)**. También ayuda mucho dejar una ⭐ aquí y compartirlo.
 
-- Dale una ⭐ al repositorio.
-- Comparte el proyecto.
-- Reporta errores.
-- Déjame tus ideas para próximas versiones.
+## Licencia
 
-Eso ayuda bastante a seguir mejorándolo.
+[MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo.
 
 ---
 
-<p align="center">
-  <b>GenLicenseX</b><br>
-  Hecho con PowerShell.
-</p>
+Hecho por **GeniousMods | GnDev** · [YouTube](https://www.youtube.com/@GeniousMods) · [GitHub](https://github.com/GensOsOfc)
+
+GenLicenseX es un proyecto independiente, sin relación con Microsoft.
